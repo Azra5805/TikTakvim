@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    strings.xml
+    Dosya Yolu: android/app/src/main/res/values/strings.xml
+
+    DÜZELTME:
+      app_name buradan okunuyor. AndroidManifest.xml'de
+      android:label="@string/app_name" ile referans verilir.
+      Bu şekilde özel karakterler (: & gibi) XML encoding
+      sorunlarına yol açmaz.
+-->
+<resources>
+    <string name="app_name">TikTakvim</string>
+</resources>

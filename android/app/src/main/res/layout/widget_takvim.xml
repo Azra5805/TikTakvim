@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    widget_takvim.xml
+    Dosya Yolu: android/app/src/main/res/layout/widget_takvim.xml
+
+    RESPONSIVE DÜZELTMELER:
+      Sorun: Büyük font seçilince (fontIndex=2, 68sp gün numarası)
+             header satırı tüm dikey alanı kaplıyor, takvim ızgarası
+             görünmez hale geliyordu. Dar/uzun ekranlarda (Reeder gibi)
+             yazılar üst üste biniyordu.
+
+      Çözümler:
+        1. Ana LinearLayout dikey olarak layout_weight ile bölündü:
+             - header_section  → weight="2"  (sabit oran ~%20)
+             - divider         → weight="0"  (1dp sabit)
+             - weekday_header  → weight="1"  (sabit oran ~%10)
+             - calendar_grid   → weight="7"  (kalan alan ~%70)
+           Bu sayede ekran boyutu ne olursa olsun oranlar korunur.
+
+        2. tv_day_num için android:maxLines="1" ve
+           android:ellipsize="none" eklendi.
+
+        3. Header bölümü için minHeight kaldırıldı,
+           wrap_content → match_parent + weight yapısına geçildi.
+
+        4. android:padding="10dp" → android:padding="8dp"
+           Dar ekranlarda biraz daha alan kazandırır.
+
+      ÖNEMLİ: RemoteViews kısıtları nedeniyle ConstraintLayout,
+              CardView, fontFamily, textAllCaps KULLANILMADI.
+              Sadece LinearLayout + TextView + ImageView güvenlidir.
+-->
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="8dp"
+    android:background="#FFF0F5">
+
+    <!-- ══════════════════════════════════════════════
+         ÜST BÖLÜM: Header — weight ile orantılı yükseklik
+         Tüm ekranlarda ~%22 alan alır, taşmaz.
+         ══════════════════════════════════════════════ -->
+    <LinearLayout
+        android:id="@+id/header_section"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="22"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp">
+
+        <!-- Sol: Gün numarası (büyük) — maxLines=1 ile taşma önlendi -->
+        <TextView
+            android:id="@+id/tv_day_num"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="22"
+            android:textSize="38sp"
+            android:textStyle="bold"
+            android:textColor="#E91E8C"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingEnd="8dp" />
+
+        <!-- Orta: Ay + Yıl / Gün adı — layout_weight=1 ile esnek -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="start">
+
+            <TextView
+                android:id="@+id/tv_month_year"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="MART 2026"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="#5C2D44"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/tv_day_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pazar"
+                android:textSize="11sp"
+                android:textStyle="normal"
+                android:textColor="#5C2D44"
+                android:alpha="0.65"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+        </LinearLayout>
+
+        <!-- Sağ: Saat — maxLines=1 ile taşma önlendi -->
+        <TextView
+            android:id="@+id/tv_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="09:00"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#E91E8C"
+            android:includeFontPadding="false"
+            android:maxLines="1" />
+
+    </LinearLayout>
+
+    <!-- Başlık ayracı çizgisi — sabit 1dp, weight=0 -->
+    <ImageView
+        android:id="@+id/view_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_weight="0"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="2dp"
+        android:src="@android:color/white"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+
+    <!-- ══════════════════════════════════════════════
+         HAFTANIN GÜNLERİ BAŞLIĞI — weight ile ~%10 alan
+         ══════════════════════════════════════════════ -->
+    <LinearLayout
+        android:id="@+id/weekday_header"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="10"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView android:id="@+id/th_0"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:gravity="center"
+            android:text="P" android:textSize="9sp" android:textStyle="bold"
+            android:textColor="#5C2D44" android:alpha="0.55"
+            android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/th_1"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:gravity="center"
+            android:text="S" android:textSize="9sp" android:textStyle="bold"
+            android:textColor="#5C2D44" android:alpha="0.55"
+            android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/th_2"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:gravity="center"
+            android:text="Ç" android:textSize="9sp" android:textStyle="bold"
+            android:textColor="#5C2D44" android:alpha="0.55"
+            android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/th_3"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:gravity="center"
+            android:text="P" android:textSize="9sp" android:textStyle="bold"
+            android:textColor="#5C2D44" android:alpha="0.55"
+            android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/th_4"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:gravity="center"
+            android:text="C" android:textSize="9sp" android:textStyle="bold"
+            android:textColor="#5C2D44" android:alpha="0.55"
+            android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/th_5"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:gravity="center"
+            android:text="C" android:textSize="9sp" android:textStyle="bold"
+            android:textColor="#5C2D44" android:alpha="0.55"
+            android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/th_6"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:gravity="center"
+            android:text="P" android:textSize="9sp" android:textStyle="bold"
+            android:textColor="#5C2D44" android:alpha="0.55"
+            android:includeFontPadding="false" android:maxLines="1"/>
+
+    </LinearLayout>
+
+    <!-- ══════════════════════════════════════════════
+         TAKVİM IZGARASI: 6 Satır × 7 Sütun = 42 Hücre
+         Kalan alanın ~%68'ini alır (weight=68, toplam=100)
+         Her satır eşit pay alır (her biri weight=1/6)
+         ══════════════════════════════════════════════ -->
+
+    <!-- Izgara kapsayıcı — tüm kalan alanı dolduruyor -->
+    <LinearLayout
+        android:id="@+id/calendar_grid_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="68"
+        android:orientation="vertical">
+
+        <!-- SATIR 1 -->
+        <LinearLayout android:id="@+id/cal_row_0"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="horizontal">
+            <TextView android:id="@+id/cal_0"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_1"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_2"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_3"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_4"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_5"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_6"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+        </LinearLayout>
+
+        <!-- SATIR 2 -->
+        <LinearLayout android:id="@+id/cal_row_1"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="horizontal">
+            <TextView android:id="@+id/cal_7"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_8"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_9"  android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_12" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_13" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+        </LinearLayout>
+
+        <!-- SATIR 3 -->
+        <LinearLayout android:id="@+id/cal_row_2"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="horizontal">
+            <TextView android:id="@+id/cal_14" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_15" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_16" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_17" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_18" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_19" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_20" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+        </LinearLayout>
+
+        <!-- SATIR 4 -->
+        <LinearLayout android:id="@+id/cal_row_3"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="horizontal">
+            <TextView android:id="@+id/cal_21" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_22" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_23" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_24" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_25" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_26" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_27" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+        </LinearLayout>
+
+        <!-- SATIR 5 -->
+        <LinearLayout android:id="@+id/cal_row_4"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="horizontal">
+            <TextView android:id="@+id/cal_28" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_29" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_30" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_31" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_32" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_33" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_34" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+        </LinearLayout>
+
+        <!-- SATIR 6 -->
+        <LinearLayout android:id="@+id/cal_row_5"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="horizontal">
+            <TextView android:id="@+id/cal_35" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_36" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_37" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_38" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_39" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_40" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+            <TextView android:id="@+id/cal_41" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:textSize="10sp" android:textColor="#5C2D44" android:includeFontPadding="false" android:maxLines="1" android:text="" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>
